@@ -26,11 +26,6 @@ parameters:
 			path: DataCollector/RequestDataCollector.php
 
 		-
-			message: "#^Parameter \\#2 \\$string of function explode expects string, mixed given\\.$#"
-			count: 1
-			path: DataCollector/RequestDataCollector.php
-
-		-
 			message: "#^Parameter \\$annotationReader of method Rezzza\\\\SecurityBundle\\\\DataCollector\\\\RequestDataCollector\\:\\:__construct\\(\\) has invalid type Doctrine\\\\Common\\\\Annotations\\\\Reader\\.$#"
 			count: 1
 			path: DataCollector/RequestDataCollector.php

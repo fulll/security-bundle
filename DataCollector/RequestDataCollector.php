@@ -20,7 +20,7 @@ class RequestDataCollector extends BaseRequestDataCollector
     {
         parent::collect($request, $response, $exception);
 
-        $controller = explode('::', $request->get('_controller'));
+        $controller = explode('::', $request->attributes->getString('_controller'));
 
         if (2 !== \count($controller)) {
             return;
