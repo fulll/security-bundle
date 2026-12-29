@@ -59,20 +59,36 @@ class RequestDataCollector extends BaseRequestDataCollector
             $method = $controller['method'] ?? '__invoke';
         } else {
             // The controller has not been called, e.g. access was denied by the firewall.
-            $controller = $request->attributes->get('_controller');
-
-            if (!\is_string($controller)) {
-                return null;
-            }
-
-            [$class, $method] = array_pad(explode('::', $controller, 2), 2, '__invoke');
+            [$class, $method] = $this->parseRawController($request->attributes->get('_controller'));
         }
 
-        if (!\is_string($class) || !\is_string($method) || !method_exists($class, $method)) {
+        if ((!\is_string($class) && !\is_object($class)) || !\is_string($method) || !method_exists($class, $method)) {
             return null;
         }
 
         return new \ReflectionMethod($class, $method);
+    }
+
+    /**
+     * @return array<mixed> class name or object, and method name
+     */
+    private function parseRawController(mixed $controller): array
+    {
+        if (\is_string($controller)) {
+            return array_pad(explode('::', $controller, 2), 2, '__invoke');
+        }
+
+        if (\is_array($controller)) {
+            return [$controller[0] ?? null, $controller[1] ?? null];
+        }
+
+        if ($controller instanceof \Closure) {
+            $function = new \ReflectionFunction($controller);
+
+            return [$function->getClosureCalledClass()?->name, $function->name];
+        }
+
+        return [$controller, '__invoke'];
     }
 
     private function findMetadata(\ReflectionMethod $method): ?ObfuscateRequest
@@ -90,7 +106,7 @@ class RequestDataCollector extends BaseRequestDataCollector
         }
 
         // Failing loudly is better than silently exposing sensitive data in the profiler.
-        if (1 === preg_match('/^\s*(?:\/\*)?\*\s*@(?:[\w\\\\]*\\\\)?ObfuscateRequest\b/m', (string) $method->getDocComment())) {
+        if (1 === preg_match('/(?<=[\s*])@(?:[\w\\\\]*\\\\)?ObfuscateRequest\b/', (string) $method->getDocComment())) {
             throw new \LogicException(sprintf('The @ObfuscateRequest annotation on "%s::%s()" cannot be read without an "annotation_reader" service. Replace it with the #[\%s] attribute.', $method->class, $method->name, ObfuscateRequest::class));
         }
 

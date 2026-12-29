@@ -40,16 +40,28 @@ class RequestDataCollector extends atoum\test
 
     public function testObfuscateWhenControllerIsNotCalled(): void
     {
-        $request = $this->createRequest();
-        $request->attributes->set('_controller', ObfuscatedController::class.'::attribute');
-        $collector = new TestedClass(null, new RequestObfuscator());
+        $controller = new ObfuscatedController();
+        $forms = [
+            ObfuscatedController::class.'::attribute',
+            ObfuscatedController::class,
+            [ObfuscatedController::class, 'attribute'],
+            [$controller, 'attribute'],
+            $controller,
+            \Closure::fromCallable([$controller, 'attribute']),
+        ];
 
-        $this
-            ->if($collector->collect($request, new Response()))
-            ->and($collector->lateCollect())
-            ->then
-                ->string((string) $collector->getRequestRequest()->get('password'))->isEqualTo('XXXXXX')
-        ;
+        foreach ($forms as $form) {
+            $request = $this->createRequest();
+            $request->attributes->set('_controller', $form);
+            $collector = new TestedClass(null, new RequestObfuscator());
+
+            $this
+                ->if($collector->collect($request, new Response()))
+                ->then
+                    ->string((new \ReflectionProperty($collector, 'data'))->getValue($collector)['content'])
+                        ->isEqualTo('XXXXXXXXXXXXXXX')
+            ;
+        }
     }
 
     public function testObfuscateFromLegacyAnnotation(): void
@@ -71,14 +83,16 @@ class RequestDataCollector extends atoum\test
 
     public function testLegacyAnnotationWithoutReader(): void
     {
-        $this
-            ->given($collector = new TestedClass(null, new RequestObfuscator()))
-            ->exception(function () use ($collector): void {
-                $this->collect($collector, [new ObfuscatedController(), 'annotation']);
-            })
-                ->isInstanceOf(\LogicException::class)
-                ->message->contains('#[\\'.ObfuscateRequest::class.']')
-        ;
+        foreach (['annotation', 'inlineAnnotation'] as $action) {
+            $this
+                ->given($collector = new TestedClass(null, new RequestObfuscator()))
+                ->exception(function () use ($collector, $action): void {
+                    $this->collect($collector, [new ObfuscatedController(), $action]);
+                })
+                    ->isInstanceOf(\LogicException::class)
+                    ->message->contains('#[\\'.ObfuscateRequest::class.']')
+            ;
+        }
     }
 
     public function testWithoutMetadata(): void
@@ -124,6 +138,11 @@ class ObfuscatedController
      * @ObfuscateRequest(content="*")
      */
     public function annotation(): void
+    {
+    }
+
+    /** @Route("/login") @ObfuscateRequest(content="*") */
+    public function inlineAnnotation(): void
     {
     }
 
