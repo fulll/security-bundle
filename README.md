@@ -162,27 +162,39 @@ rezzza_security:
         enabled: 1
 ```
 
-In your route:
+In your controller:
 
-```
+```php
+use Rezzza\SecurityBundle\Controller\Annotations\ObfuscateRequest;
 
-use \Rezzza\SecurityBundle\Controller\Annotations\ObfuscateRequest;
-
-/**
- * @ObfuscateRequest()
- */
+#[ObfuscateRequest([
+    'content' => '*',                              // $request->getContent()
+    'request_headers' => ['x-api-key'],            // $request->headers->get('x-api-key')
+    'request_request' => ['customer[password]'],   // $request->request->all()['customer']['password']
+])]
 public function indexAction(Request $request)
 {
 }
 ```
 
-Will obfuscate all datas on symfony profiler.
+Only the listed keys are obfuscated in the Symfony profiler; `#[ObfuscateRequest]` without patterns obfuscates nothing.
+The raw body (`content`) is collected separately from `request_request`, so list both to hide posted fields.
 
+## Upgrading from the `@ObfuscateRequest` annotation
+
+The bundle no longer requires `doctrine/common`. Replace docblock annotations with the attribute:
+
+```diff
+-/**
+- * @ObfuscateRequest(content="*", request_request={"customer[password]"})
+- */
++#[ObfuscateRequest(['content' => '*', 'request_request' => ['customer[password]']])]
 ```
-@obfuscate("content=*") // obfuscate $request->getContent()
-@obfuscate("headers={'foobar'}") // obfuscate $request->headers->get('foobar')
-@obfuscate("request_request={"customer[password]"}") // obfuscate $request->request->get('customer')['password']
-```
+
+Docblock annotations are deprecated. They are only read if your application already provides an `annotation_reader`
+service (`doctrine/annotations` with `framework.annotations` enabled, Symfony < 7). Without it, profiling an action
+that uses `@ObfuscateRequest` throws a `LogicException`, to avoid silently exposing sensitive data. An annotation imported
+under another name (`use ... as Foo`) is not detected and is ignored.
 
 Keys to obfuscate are:
 

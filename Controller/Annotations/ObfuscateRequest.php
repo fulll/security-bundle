@@ -5,26 +5,30 @@ declare(strict_types=1);
 namespace Rezzza\SecurityBundle\Controller\Annotations;
 
 /**
- * @Annotation()
+ * Use as a `#[ObfuscateRequest]` attribute. The docblock annotation is deprecated.
  *
- * ObfuscateRequest
+ * @Annotation()
  *
  * @author Stephane PY <py.stephane1@gmail.com>
  */
+#[\Attribute(\Attribute::TARGET_METHOD)]
 class ObfuscateRequest
 {
     /**
-     * @var array<string>
+     * @var array<string, mixed>
      */
     private $obfuscatedPatterns;
 
-    public function __construct(array $obfuscatedPatterns)
+    /**
+     * @param array<string, mixed> $obfuscatedPatterns patterns indexed by profiler data key
+     */
+    public function __construct(array $obfuscatedPatterns = [])
     {
         $this->obfuscatedPatterns = $obfuscatedPatterns;
     }
 
     /**
-     * @return array<string>
+     * @return array<string, mixed>
      */
     public function getObfuscatedPatterns()
     {
