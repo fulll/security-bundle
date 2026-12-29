@@ -1,37 +1,7 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Method Rezzza\\\\SecurityBundle\\\\Controller\\\\Annotations\\\\ObfuscateRequest\\:\\:__construct\\(\\) has parameter \\$obfuscatedPatterns with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: Controller/Annotations/ObfuscateRequest.php
-
-		-
-			message: "#^Call to method getMethodAnnotation\\(\\) on an unknown class Doctrine\\\\Common\\\\Annotations\\\\Reader\\.$#"
-			count: 1
-			path: DataCollector/RequestDataCollector.php
-
-		-
 			message: "#^Class Rezzza\\\\SecurityBundle\\\\DataCollector\\\\RequestDataCollector extends @final class Symfony\\\\Component\\\\HttpKernel\\\\DataCollector\\\\RequestDataCollector\\.$#"
-			count: 1
-			path: DataCollector/RequestDataCollector.php
-
-		-
-			message: "#^Parameter \\#1 \\$data of method Rezzza\\\\SecurityBundle\\\\Request\\\\Obfuscator\\\\ObfuscatorInterface\\:\\:obfuscate\\(\\) expects array, array\\|Symfony\\\\Component\\\\VarDumper\\\\Cloner\\\\Data given\\.$#"
-			count: 1
-			path: DataCollector/RequestDataCollector.php
-
-		-
-			message: "#^Parameter \\#1 \\$objectOrClass of class ReflectionClass constructor expects class\\-string\\<T of object\\>\\|T of object, string given\\.$#"
-			count: 1
-			path: DataCollector/RequestDataCollector.php
-
-		-
-			message: "#^Parameter \\$annotationReader of method Rezzza\\\\SecurityBundle\\\\DataCollector\\\\RequestDataCollector\\:\\:__construct\\(\\) has invalid type Doctrine\\\\Common\\\\Annotations\\\\Reader\\.$#"
-			count: 1
-			path: DataCollector/RequestDataCollector.php
-
-		-
-			message: "#^Property Rezzza\\\\SecurityBundle\\\\DataCollector\\\\RequestDataCollector\\:\\:\\$annotationReader has unknown class Doctrine\\\\Common\\\\Annotations\\\\Reader as its type\\.$#"
 			count: 1
 			path: DataCollector/RequestDataCollector.php
 
